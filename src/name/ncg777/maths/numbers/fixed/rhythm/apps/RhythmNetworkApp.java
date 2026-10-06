@@ -144,7 +144,6 @@ public final class RhythmNetworkApp implements Callable<Integer> {
           .forEach(n -> System.out.println("  " + n));
       System.out.println("  MINIMUM_GAP(n)   – min interval gap ≥ n");
       System.out.println("  MAXIMUM_GAP(n)   – max interval gap ≤ n");
-      System.out.println("  ORDINAL(n)       – ordinal rhythm of period n");
       System.out.println("  TRUE / ALL       – accept everything");
       System.out.println("  FALSE / NONE     – reject everything");
       return 0;

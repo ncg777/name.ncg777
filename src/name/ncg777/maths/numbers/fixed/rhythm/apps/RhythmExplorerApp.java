@@ -6,6 +6,7 @@ import java.util.concurrent.Callable;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import picocli.CommandLine;
 import picocli.CommandLine.*;
+import name.ncg777.maths.numbers.fixed.rhythm.RhythmClauseParser;
 import name.ncg777.maths.numbers.fixed.rhythm.RhythmPredicateRegistry;
 import name.ncg777.maths.numbers.fixed.rhythm.exploration.*;
 import name.ncg777.maths.numbers.fixed.rhythm.exploration.RhythmMask.*;
@@ -47,7 +48,7 @@ public final class RhythmExplorerApp implements Runnable {
     public Integer call() throws Exception {
       validateFormat(format);
       RhythmMask parsed = RhythmMask.parse(mask, input.cipher);
-      Search result = RhythmExplorer.complete(parsed, RhythmExplorer.rule(search.where, parsed.bits().length()), search.limit, search.budget, input.seed);
+      Search result = RhythmExplorer.complete(parsed, RhythmClauseParser.parse(search.where), search.limit, search.budget, input.seed);
       PrintWriter out = spec.commandLine().getOut(); ObjectMapper json = new ObjectMapper();
       for (String bits : result.candidates()) {
         String value = new RhythmMask(bits).format(input.cipher);

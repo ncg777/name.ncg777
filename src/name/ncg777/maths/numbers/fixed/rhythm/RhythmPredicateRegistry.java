@@ -24,7 +24,6 @@ import name.ncg777.maths.numbers.predicates.LowEntropy;
 import name.ncg777.maths.numbers.predicates.MaximumGap;
 import name.ncg777.maths.numbers.predicates.MinimumGap;
 import name.ncg777.maths.numbers.predicates.Oddity;
-import name.ncg777.maths.numbers.predicates.Ordinal; // parameterised: ORDINAL(n)
 import name.ncg777.maths.numbers.predicates.Periodic;
 import name.ncg777.maths.numbers.predicates.RelativelyFlat;
 import name.ncg777.maths.numbers.predicates.ShadowContourIsomorphic;
@@ -46,7 +45,6 @@ import name.ncg777.maths.numbers.predicates.ShadowContourIsomorphic;
  *   <li>ODDITY</li>
  *   <li>PERIODIC</li>
  *   <li>RELATIVELY_FLAT</li>
- *   <li>ORDINAL</li>
  *   <li>COPRIME_INTERVALS</li>
  *   <li>DUPLE_PARTITIONED</li>
  *   <li>SHADOW_CONTOUR_ISOMORPHIC</li>
@@ -110,10 +108,6 @@ public final class RhythmPredicateRegistry {
       if (arg == null) throw new IllegalArgumentException("MAXIMUM_GAP requires an integer argument.");
       return new MaximumGap(arg);
     }
-    if (key.equals("ORDINAL")) {
-      if (arg == null) throw new IllegalArgumentException("ORDINAL requires an integer argument, e.g. ORDINAL(12).");
-      return new Ordinal(arg);
-    }
     throw new IllegalArgumentException("Unknown predicate name: '" + name + "'");
   }
 
@@ -134,11 +128,10 @@ public final class RhythmPredicateRegistry {
       };
       result.add(new Descriptor(name, false, 0, 0, description));
     }
-    for (String name : List.of("HITS", "MIN_HITS", "MAX_HITS", "EUCLIDEAN", "MINIMUM_GAP", "MAXIMUM_GAP", "ORDINAL")) {
-      boolean gap = name.endsWith("GAP") || name.equals("ORDINAL");
+    for (String name : List.of("HITS", "MIN_HITS", "MAX_HITS", "EUCLIDEAN", "MINIMUM_GAP", "MAXIMUM_GAP")) {
+      boolean gap = name.endsWith("GAP");
       result.add(new Descriptor(name, true, gap ? 2 : 0, gap ? 4 : 5,
           switch (name) {
-            case "ORDINAL" -> "Ordinal blocks; n must divide the rhythm length.";
             case "MINIMUM_GAP", "MAXIMUM_GAP" -> "Bound cyclic inter-onset gaps in steps; n >= 2.";
             case "EUCLIDEAN" -> "Exactly n onsets, maximally even, any rotation.";
             default -> "Exact, minimum or maximum number of onsets.";

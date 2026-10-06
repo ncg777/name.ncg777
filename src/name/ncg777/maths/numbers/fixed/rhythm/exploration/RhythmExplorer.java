@@ -18,15 +18,6 @@ public final class RhythmExplorer {
   public static void check() {
     if (Thread.currentThread().isInterrupted()) throw new CancellationException("Stopped.");
   }
-  public static Predicate<BinaryNatural> rule(String clause, int steps) {
-    // Reject incompatible ordinal block lengths before searching, even under short-circuit branches.
-    var matcher = java.util.regex.Pattern.compile("(?i)\\bORDINAL\\s*\\(\\s*(\\d+)\\s*\\)").matcher(clause == null ? "" : clause);
-    while (matcher.find()) {
-      int size = Integer.parseInt(matcher.group(1));
-      if (size < 2 || steps % size != 0) throw new IllegalArgumentException("ORDINAL block size must divide " + steps + " steps.");
-    }
-    return RhythmClauseParser.parse(clause);
-  }
   public static Search complete(RhythmMask mask, Predicate<BinaryNatural> predicate, int limit, int budget, long seed) {
     if (limit < 1 || limit > 10000 || budget < 1 || budget > 100000)
       throw new IllegalArgumentException("Use 1–10,000 results and 1–100,000 attempts.");
@@ -134,8 +125,8 @@ public final class RhythmExplorer {
       var rhythm = mask.rhythm();
       this.settings = settings;
       settings.selection().validateLength(initial.length());
-      predicate = rule(settings.where(), initial.length());
-      transition = rule(settings.transition(), initial.length() * 2);
+      predicate = RhythmClauseParser.parse(settings.where());
+      transition = RhythmClauseParser.parse(settings.transition());
       if (!predicate.test(rhythm)) throw new IllegalArgumentException("Starting rhythm does not satisfy the rhythm clause.");
       mask.erase(settings.eraseCount(), settings.unitWidth(), settings.erasure(), settings.protectedSteps(), new Random(settings.seed()));
       current = initial;

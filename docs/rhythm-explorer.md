@@ -15,7 +15,8 @@ Java 17 and the project's existing dependencies are sufficient.
 3. Select predicates in the **Predicates** tab, supply an argument if applicable,
    and click **Insert predicate**. Use AND/OR/NOT and grouping buttons or type
    directly. Insertions replace the selected text or occur at the caret. Blank
-   clauses mean TRUE. **Validate expressions** checks syntax and ordinal lengths.
+   clauses mean TRUE. **Validate expressions** checks syntax, predicate names,
+   and arguments.
 4. **Complete** lists distinct compatible rhythms. The rhythm clause applies to
    each candidate; the transition clause applies only during evolution.
 5. Select a result, **Audition selected**, **Copy selected** (binary), or
@@ -91,9 +92,9 @@ See [Toussaint's Euclidean rhythm paper](https://cgm.cs.mcgill.ca/~godfried/publ
 
 Existing predicates retain their project meanings: EVEN means even inter-onset
 intervals, not even distribution; HAS_NO_GAPS refers to interval-vector support.
-MINIMUM_GAP/MAXIMUM_GAP take arguments >= 2. ORDINAL's argument must divide the
-length on which it is evaluated. Parameterless predicates now reject accidental
-arguments instead of silently ignoring them. EUCLIDEAN supports an optional count.
+MINIMUM_GAP/MAXIMUM_GAP take arguments >= 2. Parameterless predicates now reject
+accidental arguments instead of silently ignoring them. EUCLIDEAN supports an
+optional count.
 
 The **transition rule** evaluates `previous + candidate` in chronological order,
 on twice as many steps. For example, `HITS(12)` allows two successive six-hit bars.

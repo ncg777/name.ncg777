@@ -28,7 +28,7 @@ public class RhythmExplorerTests {
   }
   @Test public void completionAgreesWithExhaustiveOracleAndPreservesRests() {
     var mask = new RhythmMask("1?0??0??");
-    var rule = RhythmExplorer.rule("HITS(3) OR EUCLIDEAN(4)", 8);
+    var rule = RhythmClauseParser.parse("HITS(3) OR EUCLIDEAN(4)");
     var result = RhythmExplorer.complete(mask, rule, 1000, 100000, 777);
     Set<String> expected = new HashSet<>();
     for (int value = 0; value < 256; value++) {
@@ -57,7 +57,7 @@ public class RhythmExplorerTests {
     assertFalse(RhythmClauseParser.parse("EUCLIDEAN(4)").test(new RhythmMask("10010010").rhythm()));
     assertThrows(IllegalArgumentException.class, () -> RhythmClauseParser.parse("EUCLIDEAN(-1)"));
     assertThrows(IllegalArgumentException.class, () -> RhythmClauseParser.parse("EVEN(2)"));
-    assertThrows(IllegalArgumentException.class, () -> RhythmExplorer.rule("NOT ORDINAL(3)", 16));
+    assertThrows(IllegalArgumentException.class, () -> RhythmClauseParser.parse("TRUE OR UNKNOWN_PREDICATE(3)"));
     assertThrows(IllegalArgumentException.class, () -> RhythmClauseParser.parse("HITS"));
     assertThrows(IllegalArgumentException.class, () -> RhythmClauseParser.parse("HITS(3) junk"));
   }

@@ -19,7 +19,6 @@ import picocli.CommandLine.Option;
  *       suppressed).</li>
  *   <li>{@code MINIMUM_GAP(k)}, {@code MAXIMUM_GAP(k)} for k = 2 … maxGap
  *       (maxGap defaults to bitLength / 2).</li>
- *   <li>{@code ORDINAL(k)} for every divisor k ≥ 2 of the bit-length.</li>
  * </ul>
  *
  * <p>Clauses containing contradicting literals (P AND NOT P) and clauses with no positive
@@ -91,11 +90,6 @@ public final class RhythmClauseEnumeratorApp implements Callable<Integer> {
 
     // MAXIMUM_GAP(k): k = 2..maxGapParam
     for (int k = 2; k <= maxGapParam; k++) atoms.add("MAXIMUM_GAP(" + k + ")");
-
-    // ORDINAL(k): k = every divisor of bitLength that is >= 2
-    for (int k = 2; k <= bitLength; k++) {
-      if (bitLength % k == 0) atoms.add("ORDINAL(" + k + ")");
-    }
 
     System.err.printf("  %d atoms → %d literals%s%n",
         atoms.size(), positiveOnly ? atoms.size() : atoms.size() * 2,

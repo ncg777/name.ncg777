@@ -1,100 +1,79 @@
 package name.ncg777.computing.graphics;
 
 import java.awt.Color;
-import java.util.Map;
-import java.util.TreeMap;
-
+import java.util.ArrayList;
+import java.util.List;
 import name.ncg777.maths.enumerations.MixedRadixEnumeration;
 
 public class ColorSequence {
-  final static public int MAX_RGB = 255;
-  private Color[] colors;
+    public static final int MAX_RGB = 255;
+    private final Color[] colors;
 
-  private int delta_level = -1;
-  private int nbsubdiv = -1;
+    public ColorSequence(int minNbColors) {
+        int nbsubdiv = (int) Math.ceil(Math.cbrt(minNbColors));
+        int nbboundaries = nbsubdiv + 1;
+        int total = nbboundaries * nbboundaries * nbboundaries;
+        double deltaLevel = (double) MAX_RGB / nbsubdiv;
 
-  public ColorSequence(int minNbColors) {
-    double cuberoot = Math.pow(minNbColors, 1.0 / 3.0);
-    nbsubdiv = (int) Math.ceil(cuberoot);
-    int nbboubdaries = nbsubdiv + 1;
-    int total = nbboubdaries * nbboubdaries * nbboubdaries;
-    delta_level = MAX_RGB / nbsubdiv;
-
-
-    Map<Integer, int[]> colors_in_order = new TreeMap<Integer, int[]>();
-    int[] level = new int[total];
-    int nblevels = 2 * 2 * 2;
-    int[] levels_count = new int[nblevels];
-    for (int i = 0; i < nblevels; i++) {
-      levels_count[i] = 0;
-    }
-
-    {
-      int[] base = {nbboubdaries, nbboubdaries, nbboubdaries};
-      MixedRadixEnumeration mre = new MixedRadixEnumeration(base);
-      int k = 0;
-      while (mre.hasMoreElements()) {
-        int[] triple = mre.nextElement();
-        colors_in_order.put(k, triple);
-        int max = -1;
-        for (int j = 0; j < 3; j++) {
-          if (triple[j] > max) {
-            max = triple[j];
-          }
+        // Group coordinates directly into 8 level buckets
+        @SuppressWarnings("unchecked")
+        List<int[]>[] levelBuckets = new List[8];
+        for (int i = 0; i < 8; i++) {
+            levelBuckets[i] = new ArrayList<>();
         }
-        int lv = 0;
-        for (int j = 0; j < 3; j++) {
-          if (triple[j] == max) {
-            lv += (int) Math.pow(2.0, j);
-          }
+
+        int[] base = {nbboundaries, nbboundaries, nbboundaries};
+        MixedRadixEnumeration mre = new MixedRadixEnumeration(base);
+
+        while (mre.hasMoreElements()) {
+            int[] triple = mre.nextElement();
+            
+            // Find max value
+            int max = Math.max(triple[0], Math.max(triple[1], triple[2]));
+
+            // Compute level bitmask using bit shifting
+            int lv = 0;
+            for (int j = 0; j < 3; j++) {
+                if (triple[j] == max) {
+                    lv |= (1 << j);
+                }
+            }
+            levelBuckets[lv].add(triple);
         }
-        /**
-         * Level 0 will be empty, but it is simple to leave it like that.
-         */
-        level[k] = lv;
-        levels_count[lv]++;
-        k++;
 
-      }
+        // Interleave levels round-robin safely
+        colors = new Color[total];
+        int colorIdx = 0;
+        int bucketIdx = 0;
+        int[] bucketPointers = new int[8];
+
+        while (colorIdx < total) {
+            List<int[]> currentBucket = levelBuckets[bucketIdx];
+            int ptr = bucketPointers[bucketIdx];
+
+            if (ptr < currentBucket.size()) {
+                int[] c = currentBucket.get(ptr);
+                colors[colorIdx++] = new Color(
+                    mapLevel(c[0], nbsubdiv, deltaLevel),
+                    mapLevel(c[1], nbsubdiv, deltaLevel),
+                    mapLevel(c[2], nbsubdiv, deltaLevel)
+                );
+                bucketPointers[bucketIdx]++;
+            }
+
+            bucketIdx = (bucketIdx + 1) % 8;
+        }
     }
 
-    colors = new Color[total];
-
-    int current = 0;
-    int current_level = 0;
-    int i = 0;
-    while (true) {
-      if (current == total) {
-        break;
-      }
-      while (levels_count[current_level] == 0) {
-        current_level = (current_level + 1) % nblevels;
-      }
-      if (level[i] == current_level) {
-        levels_count[current_level]--;
-        int[] c = colors_in_order.get(i);
-        int r = mapLevel(c[0]);
-        int g = mapLevel(c[1]);
-        int b = mapLevel(c[2]);
-        colors[current++] = new Color(r, g, b);
-        current_level = (current_level + 1) % nblevels;
-      }
-      i = (i + 1) % total;
+    private int mapLevel(int x, int nbsubdiv, double deltaLevel) {
+        return (int) Math.round((nbsubdiv - x) * deltaLevel);
     }
 
-  }
+    public Color get(int i) {
+        return colors[i];
+    }
 
-  public Color get(int i) {
-    return colors[i];
-  }
-
-  private int mapLevel(int x) {
-    return (nbsubdiv - x) * delta_level;
-  }
-
-  public int size() {
-    return colors.length;
-  }
-
+    public int size() {
+        return colors.length;
+    }
 }
-

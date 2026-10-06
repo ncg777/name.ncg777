@@ -403,7 +403,6 @@ public class RhythmNetworkGUI {
     sb.append("\n=== Parameterized Predicates ===\n");
     sb.append("  MINIMUM_GAP(n) : Min interval gap \u2265 n\n");
     sb.append("  MAXIMUM_GAP(n) : Max interval gap \u2264 n\n");
-    sb.append("  ORDINAL(n)     : Ordinal rhythm of period n\n");
 
     helpText.setText(sb.toString());
     helpText.setCaretPosition(0);

@@ -2,8 +2,8 @@ package name.ncg777.maths.numbers.fixed.rhythm.apps;
 
 import java.awt.*;
 import javax.swing.*;
+import name.ncg777.maths.numbers.fixed.rhythm.RhythmClauseParser;
 import name.ncg777.maths.numbers.fixed.rhythm.RhythmPredicateRegistry;
-import name.ncg777.maths.numbers.fixed.rhythm.exploration.RhythmExplorer;
 
 /** Registry-backed editor. Text remains directly usable in the CLI. */
 public final class RhythmClauseBuilder extends JPanel {
@@ -55,5 +55,5 @@ public final class RhythmClauseBuilder extends JPanel {
   public void refreshControls() { argument.setEnabled(((RhythmPredicateRegistry.Descriptor)predicate.getSelectedItem()).parameter()); }
   public String clause() { return expression.getText().trim(); }
   public void setClause(String clause) { expression.setText(clause); }
-  public void validateClause(int steps) { RhythmExplorer.rule(clause(), steps); }
+  public void validateClause() { RhythmClauseParser.parse(clause()); }
 }

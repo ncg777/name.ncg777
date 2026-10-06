@@ -55,8 +55,8 @@ public class RhythmExplorerInterfaceTests {
     SwingUtilities.invokeAndWait(() -> {
       var builder = new RhythmClauseBuilder("HITS(3) OR EUCLIDEAN");
       button(builder, "Group selection").doClick();
-      assertEquals("(HITS(3) OR EUCLIDEAN)", builder.clause()); builder.validateClause(16);
-      builder.setClause("ORDINAL(3)"); assertThrows(IllegalArgumentException.class, () -> builder.validateClause(16));
+      assertEquals("(HITS(3) OR EUCLIDEAN)", builder.clause()); builder.validateClause();
+      builder.setClause("UNKNOWN_PREDICATE(3)"); assertThrows(IllegalArgumentException.class, () -> builder.validateClause());
     });
   }
   @Test public void guiCompletesReusesEvolvesAndRenders() throws Exception {

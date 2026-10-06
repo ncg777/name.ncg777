@@ -15,6 +15,7 @@ import javax.sound.midi.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import name.ncg777.maths.numbers.fixed.rhythm.RhythmClauseParser;
 import name.ncg777.maths.numbers.fixed.rhythm.exploration.*;
 import name.ncg777.maths.numbers.fixed.rhythm.exploration.RhythmMask.*;
 import name.ncg777.maths.numbers.fixed.rhythm.exploration.RhythmExplorer.*;
@@ -58,8 +59,8 @@ public final class RhythmExplorerGUI extends JPanel {
       if (version != 1) throw new IllegalArgumentException("Unsupported setup version.");
       RhythmMask parsed = RhythmMask.parse(mask, cipher);
       java.util.Objects.requireNonNull(settings, "Missing settings.");
-      RhythmExplorer.rule(settings.where(), parsed.bits().length());
-      RhythmExplorer.rule(settings.transition(), parsed.bits().length() * 2);
+      RhythmClauseParser.parse(settings.where());
+      RhythmClauseParser.parse(settings.transition());
       settings.selection().validateLength(parsed.bits().length());
       if ((settings.unitWidth() != 1 && settings.unitWidth() != cipher.width) || settings.eraseCount() > parsed.bits().length() / settings.unitWidth())
         throw new IllegalArgumentException("Invalid erasure unit/count for this setup.");
@@ -108,7 +109,7 @@ public final class RhythmExplorerGUI extends JPanel {
     clauses.setToolTipTextAt(1, "Applied to previous rhythm followed by candidate: twice the step count.");
     JPanel ruleTab = new JPanel(new BorderLayout(5, 5)); ruleTab.add(clauses, BorderLayout.CENTER);
     ruleTab.add(button("Validate expressions", () -> {
-      RhythmMask m = parsed(); where.validateClause(m.bits().length()); transition.validateClause(m.bits().length() * 2);
+      RhythmMask m = parsed(); where.validateClause(); transition.validateClause();
       status.setText("Expressions compile. Rhythm: " + m.bits().length() + " steps; transition: " + m.bits().length() * 2 + " steps.");
     }), BorderLayout.SOUTH);
     JPanel evolveTab = new JPanel(new GridLayout(0, 2, 5, 5));
@@ -231,7 +232,7 @@ public final class RhythmExplorerGUI extends JPanel {
         step == null ? "" : String.format(java.util.Locale.ROOT, "%.3f", step.probability()), step == null ? "" : step.stop() + (step.held() ? " / held" : "")});
   }
   private void complete() {
-    requireIdle(); RhythmMask m = parsed(); Settings s = settings(); var predicate = RhythmExplorer.rule(s.where(), m.bits().length());
+    requireIdle(); RhythmMask m = parsed(); Settings s = settings(); var predicate = RhythmClauseParser.parse(s.where());
     clearRows(); session = null; loadGrid();
     start(new Job() {
       Search result;
@@ -309,7 +310,7 @@ public final class RhythmExplorerGUI extends JPanel {
       Document d = new ObjectMapper().readValue(file.toFile(), Document.class);
       if (d.version() != 1) throw new IllegalArgumentException("Unsupported setup version.");
       RhythmMask parsed = RhythmMask.parse(d.mask(), d.cipher()); Settings s = d.settings();
-      RhythmExplorer.rule(s.where(), parsed.bits().length()); RhythmExplorer.rule(s.transition(), parsed.bits().length() * 2);
+      RhythmClauseParser.parse(s.where()); RhythmClauseParser.parse(s.transition());
       s.selection().validateLength(parsed.bits().length());
       changingCipher = true; cipher.setSelectedItem(d.cipher()); previousCipher = d.cipher(); changingCipher = false;
       mask.setText(d.mask()); where.setClause(s.where()); transition.setClause(s.transition());
