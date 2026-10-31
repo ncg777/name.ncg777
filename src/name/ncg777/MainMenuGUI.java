@@ -44,7 +44,6 @@ public class MainMenuGUI {
     panel.setLayout(new GridLayout(0, 1)); // Dynamic vertical layout
     
     addAppButton(panel, "maths.apps.InteractiveDisjointCycles", name.ncg777.maths.apps.InteractiveDisjointCycles.class);
-    addAppButton(panel, "Market forecast", name.ncg777.maths.neural.apps.MarketForecastApp.class);
     addAppButton(panel, "Ternary expressions", name.ncg777.computing.apps.TernaryExpressionApp.class);
     addAppButton(panel, "Ternary associative memory", name.ncg777.maths.neural.apps.TernaryMemoryApp.class);
     addAppButton(panel, "Rhythm Explorer", name.ncg777.maths.numbers.fixed.rhythm.apps.RhythmExplorerGUI.class);
