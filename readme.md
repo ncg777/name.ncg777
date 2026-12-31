@@ -16,6 +16,23 @@ A [minimal ternary network training framework](docs/ternary-training.md) learns 
 biases and neutrality from example patterns, with exact or sampled training, work limits,
 validation-based early stopping and reusable JSON checkpoints.
 
+# Walsh rhythms
+
+In the Sequence Operator, choose `WalshRhythm` and enter a signed step count in
+`x` and an index in `y`. The result is a nonnegative integer whose binary digits
+are the rhythm, with the first step on the left. Choose `WalshRhythmIndex` with
+the same step count and a decimal pattern value to recover its index.
+
+For eight steps, indices 0–7 select Walsh–Hadamard rows in order of increasing
+sign changes, and 8–15 select their complements. Later indices flip selected
+steps outside the row-identifying positions, so all 256 patterns appear exactly
+once per cycle. For other lengths the rows come from the next power-of-two
+matrix and are truncated to the requested number of steps. Negative lengths
+complement the output at that width, negative indices mirror positive indices,
+and each cycle has `2^|x|` entries. The operator supports 0–31 steps.
+
+For example, `WalshRhythm(8, 18)` returns `44` (`00101100`).
+
 # Rhythm Network CLI (Interactive)
 `name.ncg777.maths.numbers.fixed.rhythm.apps.RhythmNetworkApp` now supports an interactive session mode for keeping multiple networks loaded in memory and reusing them for fast walk generation.
 

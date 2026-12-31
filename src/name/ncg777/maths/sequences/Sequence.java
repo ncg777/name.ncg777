@@ -25,6 +25,7 @@ import name.ncg777.computing.structures.HomoPair;
 import name.ncg777.computing.structures.IterableComparator;
 import name.ncg777.maths.Matrix;
 import name.ncg777.maths.Numbers;
+import name.ncg777.maths.WalshRhythm;
 import name.ncg777.maths.enumerations.PermutationEnumeration;
 import name.ncg777.maths.numbers.BinaryNatural;
 import name.ncg777.maths.relations.FiniteHomoRelation;
@@ -1400,6 +1401,8 @@ public class Sequence extends ArrayList<Integer> implements Function<Integer,Int
     IterateBetween,
     Bits,
     Trits,
+    WalshRhythm,
+    WalshRhythmIndex,
   }
   
   private static int maxBinaryDigits(int a, int b) {
@@ -1544,6 +1547,8 @@ public class Sequence extends ArrayList<Integer> implements Function<Integer,Int
     ops.put(Operation.GreaterThan, (x,y) -> new int[] {x>y ? 1 :0});
     ops.put(Operation.GreaterThanOrEqual, (x,y) -> new int[] {x>=y ? 1 :0});
     ops.put(Operation.CantorIntervalBinaryNumber, (x,y) -> new int[] {Numbers.cantorIntervalBinaryNumber(x, y)});
+    ops.put(Operation.WalshRhythm, (a,b) -> new int[] {WalshRhythm.pattern(a, b)});
+    ops.put(Operation.WalshRhythmIndex, (a,pattern) -> new int[] {WalshRhythm.index(a, pattern)});
     ops.put(Operation.PermuteBits, (x,y) -> new int[] {Numbers.permuteBits(x, y)});
     ops.put(Operation.HardThreshold, (x, y) -> new int[] {Math.abs(x) > Math.abs(y) ? 0 : x});
     ops.put(Operation.RandInt, (x, y) -> {
